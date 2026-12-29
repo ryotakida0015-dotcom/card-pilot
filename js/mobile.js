@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { CARD_META, searchStoreRules } from './rules.js';
-import { loadAppData, computeDashboardMetrics, formatYen, formatYenParts, saveSettings, saveExtraTransactions, loadExtraTransactions } from './data.js';
+import { loadAppData, computeDashboardMetrics, formatYen, formatYenParts, groupAlerts, saveSettings, saveExtraTransactions, loadExtraTransactions } from './data.js';
 
 let appData = null;
 let metrics = null;
@@ -244,23 +244,37 @@ function renderAlerts() {
   if (f === 'high') list = list.filter((a) => a.issue.severity === 'high');
   if (f === 'recent') list = list.filter((a) => a.date >= metrics.recent60Cutoff);
 
+  const grouped = groupAlerts(list);
   const loss = list.reduce((s, a) => s + a.issue.lossYen, 0);
-  $('mAlertSummary').textContent = `${list.length}件検出 / 機会損失目安 ${formatYen(loss)}`;
+  $('mAlertSummary').textContent = `${grouped.length}パターン（計${list.length}件） / 機会損失目安 ${formatYen(loss)}`;
 
-  $('mAlertList').innerHTML = list.length === 0
+  $('mAlertList').innerHTML = grouped.length === 0
     ? '<div class="card" style="text-align:center;color:var(--ok);font-size:13px;">該当する見直し対象はありません。</div>'
-    : list.slice(0, 35).map((a) => `
+    : grouped.map((g) => `
       <div class="alert-row">
         <div class="alert-row-head">
-          <span>${escapeHtml(a.issue.title)}</span>
-          <span class="loss-chip num">約${formatYen(a.issue.lossYen)}</span>
+          <span>${escapeHtml(g.issue.title)}<span class="count-chip num">${g.count}回</span></span>
+          <span class="loss-chip num">約${formatYen(g.totalLoss)}</span>
         </div>
         <div class="alert-meta num">
-          <span>${escapeHtml(a.date)}</span>
-          <span>${formatYen(a.amount)}</span>
-          <span>推奨：${escapeHtml(a.issue.expectedLabel || CARD_META[a.issue.expectedCard].shortName)}</span>
+          <span>最終 ${escapeHtml(g.latestDate)}</span>
+          <span>合計 ${formatYen(g.totalAmount)}</span>
+          <span>推奨：${escapeHtml(g.issue.expectedLabel || CARD_META[g.issue.expectedCard].shortName)}</span>
         </div>
-        <div class="alert-advice">${escapeHtml(a.issue.advice)}</div>
+        <div class="alert-advice">${escapeHtml(g.issue.advice)}</div>
+        ${g.count > 1 ? `
+          <details class="alert-details">
+            <summary>内訳（${g.count}件）を表示</summary>
+            <div class="alert-sub-list num">
+              ${g.items.map((it) => `
+                <div class="alert-sub-item">
+                  <span>${escapeHtml(it.date)}</span>
+                  <span>${formatYen(it.amount)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        ` : ''}
       </div>
     `).join('');
 }

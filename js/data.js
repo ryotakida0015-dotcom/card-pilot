@@ -457,3 +457,36 @@ export function formatYen(n) {
 export function formatYenParts(n) {
   return `<span class="yen-sym">¥</span>${Math.round(n || 0).toLocaleString('ja-JP')}`;
 }
+
+// Group identical suboptimal alerts (same title + cardCode) into clean summary cards
+export function groupAlerts(alerts) {
+  const map = new Map();
+  for (const a of alerts) {
+    const key = `${a.cardCode}|${a.issue.title}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        cardCode: a.cardCode,
+        issue: a.issue,
+        count: 0,
+        totalAmount: 0,
+        totalLoss: 0,
+        latestDate: a.date,
+        items: [],
+      });
+    }
+    const g = map.get(key);
+    g.count++;
+    g.totalAmount += a.amount;
+    g.totalLoss += a.issue.lossYen;
+    if (a.date > g.latestDate) g.latestDate = a.date;
+    g.items.push(a);
+  }
+  const sevRank = { high: 0, medium: 1, low: 2 };
+  return [...map.values()].sort((a, b) => {
+    if (b.totalLoss !== a.totalLoss) return b.totalLoss - a.totalLoss;
+    const sd = (sevRank[a.issue.severity] ?? 9) - (sevRank[b.issue.severity] ?? 9);
+    if (sd !== 0) return sd;
+    return a.latestDate < b.latestDate ? 1 : -1;
+  });
+}

@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { CARD_META, STORE_RULES, searchStoreRules, auditTransaction } from './rules.js';
-import { loadAppData, computeDashboardMetrics, formatYen, formatYenParts, saveSettings, saveExtraTransactions, loadExtraTransactions } from './data.js';
+import { loadAppData, computeDashboardMetrics, formatYen, formatYenParts, groupAlerts, saveSettings, saveExtraTransactions, loadExtraTransactions } from './data.js';
 
 let appData = null;
 let metrics = null;
@@ -68,8 +68,9 @@ function renderAll() {
 
   $('sideSyncStatus').textContent = appData.gasStatus.message;
   $('demoBanner').style.display = appData.gasStatus.isDemo ? 'flex' : 'none';
-  $('sideAlertBadge').textContent = String(metrics.alerts.length);
-  $('sideAlertBadge').style.display = metrics.alerts.length > 0 ? 'inline-block' : 'none';
+  const groupedAll = groupAlerts(metrics.alerts);
+  $('sideAlertBadge').textContent = String(groupedAll.length);
+  $('sideAlertBadge').style.display = groupedAll.length > 0 ? 'inline-block' : 'none';
 
   const modeLbl = $('finderModeLabel');
   if (metrics.hiltonAchieved && !metrics.jcbAchieved) {
@@ -454,40 +455,56 @@ function renderMonthlyChart() {
   });
 }
 
-function buildAlertRowHtml(a) {
+function buildGroupedAlertHtml(g) {
+  const detailsHtml = g.count > 1 ? `
+    <details class="alert-details">
+      <summary>明細内訳（${g.count}件）を表示</summary>
+      <div class="alert-sub-list num">
+        ${g.items.map((it) => `
+          <div class="alert-sub-item">
+            <span>${escapeHtml(it.date)}（${escapeHtml(it.merchant)}）</span>
+            <span>${formatYen(it.amount)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </details>
+  ` : '';
+
   return `
     <div class="alert-row">
       <div class="alert-row-head">
-        <span>${escapeHtml(a.issue.title)}</span>
-        <span class="loss-chip num">機会損失 約${formatYen(a.issue.lossYen)}</span>
+        <span>${escapeHtml(g.issue.title)}<span class="count-chip num">${g.count}回</span></span>
+        <span class="loss-chip num">機会損失 約${formatYen(g.totalLoss)}</span>
       </div>
       <div class="alert-meta num">
-        <span>${escapeHtml(a.date)}</span>
-        <span>利用額 ${formatYen(a.amount)}</span>
-        <span>推奨：${escapeHtml(a.issue.expectedLabel || CARD_META[a.issue.expectedCard].shortName)}</span>
+        <span>最終 ${escapeHtml(g.latestDate)}</span>
+        <span>合計利用額 ${formatYen(g.totalAmount)}</span>
+        <span>推奨：${escapeHtml(g.issue.expectedLabel || CARD_META[g.issue.expectedCard].shortName)}</span>
       </div>
-      <div class="alert-advice">${escapeHtml(a.issue.advice)}</div>
+      <div class="alert-advice">${escapeHtml(g.issue.advice)}</div>
+      ${detailsHtml}
     </div>
   `;
 }
 
 function renderAlerts() {
-  // Overview preview (top 5 recent)
-  const ovList = metrics.alerts.slice(0, 5);
-  $('ovAlertSub').textContent = `全${metrics.alerts.length}件 / 概算損失 ${formatYen(metrics.totalOpportunityLoss)}`;
-  $('ovAlertList').innerHTML = ovList.length
-    ? ovList.map(buildAlertRowHtml).join('')
+  // Overview preview (top 5 grouped)
+  const groupedAll = groupAlerts(metrics.alerts);
+  $('ovAlertSub').textContent = `${groupedAll.length}パターン（計${metrics.alerts.length}件） / 概算損失 ${formatYen(metrics.totalOpportunityLoss)}`;
+  $('ovAlertList').innerHTML = groupedAll.length
+    ? groupedAll.slice(0, 5).map(buildGroupedAlertHtml).join('')
     : '<div style="padding:20px;text-align:center;color:var(--ok);font-size:13px;">見直し対象の決済はありません。</div>';
 
-  // Full alerts tab
+  // Full alerts tab (grouped!)
   const f = $('alertFilterSelect').value;
   let filtered = metrics.alerts;
   if (f === 'high') filtered = filtered.filter((a) => a.issue.severity === 'high');
   if (f === 'recent') filtered = filtered.filter((a) => a.date >= metrics.recent60Cutoff);
+  const grouped = groupAlerts(filtered);
   const sumLoss = filtered.reduce((s, a) => s + a.issue.lossYen, 0);
-  $('fullAlertSub').textContent = `${filtered.length}件表示 / 概算機会損失合計 ${formatYen(sumLoss)}`;
-  $('fullAlertList').innerHTML = filtered.length
-    ? filtered.map(buildAlertRowHtml).join('')
+  $('fullAlertSub').textContent = `${grouped.length}パターン（計${filtered.length}件） / 概算機会損失合計 ${formatYen(sumLoss)}`;
+  $('fullAlertList').innerHTML = grouped.length
+    ? grouped.map(buildGroupedAlertHtml).join('')
     : '<div style="padding:24px;text-align:center;color:var(--ok);font-size:13px;">該当する見直し対象はありません。</div>';
 }
 
