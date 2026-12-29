@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
+  <title>CardPilot Gmail Auto-Archive Filters</title>
+  <entry>
+    <category term='filter'></category>
+    <title>CardPilot: SMBC ご利用通知 自動アーカイブ</title>
+    <apps:property name='from' value='vpass.ne.jp'/>
+    <apps:property name='subject' value='ご利用のお知らせ'/>
+    <apps:property name='label' value='CardAutoLog'/>
+    <apps:property name='shouldArchive' value='true'/>
+    <apps:property name='shouldMarkAsRead' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>CardPilot: JCB ご利用通知 自動アーカイブ</title>
+    <apps:property name='from' value='jcb.co.jp'/>
+    <apps:property name='subject' value='ご利用のお知らせ OR ご利用通知'/>
+    <apps:property name='label' value='CardAutoLog'/>
+    <apps:property name='shouldArchive' value='true'/>
+    <apps:property name='shouldMarkAsRead' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <title>CardPilot: Amex 週次ご利用金額のお知らせ 自動アーカイブ</title>
+    <apps:property name='from' value='americanexpress'/>
+    <apps:property name='subject' value='カードご利用金額のお知らせ'/>
+    <apps:property name='label' value='CardAutoLog'/>
+    <apps:property name='shouldArchive' value='true'/>
+    <apps:property name='shouldMarkAsRead' value='true'/>
+  </entry>
+</feed>

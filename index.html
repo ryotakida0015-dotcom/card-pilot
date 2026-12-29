@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardPilot — 決済最適化・年間進捗管理</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <meta name="theme-color" id="metaThemeColor" content="#f6f7f9">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="pc-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="pc-sidebar" aria-label="メインナビゲーション">
+      <div class="brand-row">
+        <span class="brand-mark" id="brandIcon"></span>
+        <div>
+          <div class="brand-name">CardPilot</div>
+          <div class="brand-ver">決済最適化コンソール</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="side-nav-btn active" data-section="overview">
+          <span class="left" data-ico="overview">概要・年間進捗</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-section="finder">
+          <span class="left" data-ico="search">店舗別カード検索</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-section="alerts">
+          <span class="left" data-ico="alert">見直し対象決済</span>
+          <span class="nav-pill num" id="sideAlertBadge">0</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-section="transactions">
+          <span class="left" data-ico="list">統合明細一覧</span>
+        </button>
+        <button type="button" class="side-nav-btn" data-section="automation">
+          <span class="left" data-ico="sliders">自動同期・設定</span>
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <div class="side-status" id="sideSyncStatus">データ読み込み中...</div>
+        <a href="./mobile.html" class="btn" id="toMobileLink">スマホ画面へ切替</a>
+      </div>
+    </aside>
+
+    <!-- Main Editorial Workspace -->
+    <div class="pc-workspace">
+      <header class="pc-topbar">
+        <h1 class="topbar-title" id="topbarTitle">概要・年間進捗</h1>
+        <div class="topbar-actions">
+          <div class="segmented" role="group" aria-label="集計期間モード">
+            <button type="button" id="modeCurrentBtn" class="active">今期カウント</button>
+            <button type="button" id="mode2026Btn">2026年実績</button>
+          </div>
+          <button type="button" class="btn" id="openUploadBtn">CSV取込</button>
+          <a href="./mobile.html" class="btn" id="topMobileLink">スマホ版</a>
+          <button type="button" class="btn btn-ghost" id="themeToggleBtn" aria-label="表示テーマ切替"></button>
+        </div>
+      </header>
+
+      <main class="pc-container">
+        <div class="notice-banner" id="demoBanner" style="display:none;">
+          <span id="demoBannerText">デモデータを表示しています。店舗検索はそのまま利用できます。個人明細は非公開で、CSV取込またはGAS同期で端末内のみに表示されます。</span>
+          <button type="button" class="btn" id="bannerOpenSync">データ連携</button>
+        </div>
+
+        <!-- SECTION 1: OVERVIEW -->
+        <section class="pc-section active" id="sec-overview">
+          <!-- Asymmetric 7:5 Bento: Quick Store Finder + Current Main Card Directive -->
+          <div class="bento-top">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">店舗別おすすめカード検索</h2>
+                  <span class="card-sub">全国の主要チェーン180店以上・ひらがな/ローマ字/複数語対応（例：ガスと、sutaba、マック 店頭、コストコ）</span>
+                </div>
+              </div>
+              <div class="search-wrap" style="margin-bottom:10px;">
+                <span class="search-ico" id="overviewSearchIco"></span>
+                <input type="search" id="ovSearchInput" class="search-input" placeholder="店舗名や支払い種別を入力..." autocomplete="off">
+                <button type="button" id="ovSearchClear" class="search-clear" aria-label="検索をクリア"></button>
+              </div>
+              <div class="chip-row" id="ovQuickChips" style="margin-bottom:12px;"></div>
+              <div id="ovSearchPreview"></div>
+            </div>
+
+            <div class="directive-card" id="mainCardDirective"></div>
+          </div>
+
+          <!-- 3-Card Progress & Explicit Exclusions (SMBC SBI Tsumitate separated!) -->
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <!-- Monthly Trend Chart + Recent Suboptimal Alerts -->
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">月別カード利用推移（SBI積立除く）</h2>
+                  <span class="card-sub num" id="chartSummarySub">--</span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--smbc-bar)"></span>三井住友</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--jcb-bar)"></span>JCB</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--amex-bar)"></span>ヒルトン</span>
+                </div>
+              </div>
+              <div id="monthlyChart"></div>
+              <div class="chart-tip num" id="chartTooltip">棒グラフにカーソルを合わせると月別内訳を表示します。</div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">直近の見直し対象決済</h2>
+                  <span class="card-sub num" id="ovAlertSub">--</span>
+                </div>
+                <button type="button" class="btn btn-ghost" id="gotoAlertsBtn">すべて見る</button>
+              </div>
+              <div class="alert-stack" id="ovAlertList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: FULL UNIVERSAL STORE FINDER -->
+        <section class="pc-section" id="sec-finder">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">全国店舗・サービス別 最適カード検索</h2>
+                <span class="card-sub">コンビニ・ファミレス・カフェ・ドラッグストア・スーパー・家電・百貨店・交通・公共料金・公金まで網羅</span>
+              </div>
+              <span class="status-label on_track" id="finderModeLabel">通常運用モード</span>
+            </div>
+            <div class="search-wrap" style="margin-bottom:10px;">
+              <span class="search-ico" id="fullSearchIco"></span>
+              <input type="search" id="fullSearchInput" class="search-input" placeholder="例：ガスと、ウエルシア、コストコ、ビックカメラ、マック 店頭、歯医者、ふるさと納税..." autocomplete="off">
+              <button type="button" id="fullSearchClear" class="search-clear" aria-label="検索をクリア"></button>
+            </div>
+            <div class="chip-row" id="categoryFilterChips"></div>
+          </div>
+          <div class="finder-grid" id="fullFinderGrid"></div>
+        </section>
+
+        <!-- SECTION 3: SUBOPTIMAL PAYMENT AUDIT -->
+        <section class="pc-section" id="sec-alerts">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">カード選択の見直し対象リスト</h2>
+                <span class="card-sub num" id="fullAlertSub">--</span>
+              </div>
+              <select id="alertFilterSelect" class="btn" aria-label="絞り込み">
+                <option value="all">すべて表示</option>
+                <option value="high">優先度：高のみ</option>
+                <option value="recent">直近60日のみ</option>
+              </select>
+            </div>
+            <div class="alert-stack" id="fullAlertList" style="max-height:none;"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: TRANSACTIONS TABLE -->
+        <section class="pc-section" id="sec-transactions">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">統合利用明細一覧</h2>
+                <span class="card-sub num" id="txTableCount">--</span>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <input type="search" id="txSearch" placeholder="店舗名・カテゴリで検索..." style="flex:1;min-width:200px;">
+              <select id="txCardFilter">
+                <option value="ALL">すべてのカード</option>
+                <option value="SMBC">三井住友NL</option>
+                <option value="JCB">JCBゴールド</option>
+                <option value="AMEX">ヒルトンAmex</option>
+              </select>
+              <select id="txMonthFilter">
+                <option value="ALL">すべての月</option>
+              </select>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-secondary);cursor:pointer;">
+                <input type="checkbox" id="txOnlyAlerts"> 見直し対象のみ
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>利用日</th>
+                    <th>カード</th>
+                    <th>店舗・サービス名</th>
+                    <th>カテゴリ</th>
+                    <th style="text-align:right;">金額</th>
+                    <th>判定</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: AUTOMATION & PRIVACY SYNC -->
+        <section class="pc-section" id="sec-automation">
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Gmail自動アーカイブ・GASクラウド同期設定</h2>
+                  <span class="card-sub">パスワード不要。トークンはURLではなくPOSTボディで安全に送信されます。</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="field">
+                  <label for="gasUrlInput">Google Apps Script ウェブアプリURL</label>
+                  <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+                </div>
+                <div class="field">
+                  <label for="gasTokenInput">アクセストークン（Code.gs の API_TOKEN）</label>
+                  <input type="password" id="gasTokenInput" placeholder="設定した合言葉を入力">
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" id="saveGasBtn">保存して同期</button>
+                  <button type="button" class="btn" id="clearLocalDataBtn">端末内の取込データを初期化</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">完全自動化の導入ステップ（初回10分）</h2>
+                  <span class="card-sub">受信トレイを汚さず、毎月1日に進捗とカード間違いを自動通知</span>
+                </div>
+              </div>
+              <ol style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-secondary);display:flex;flex-direction:column;gap:8px;">
+                <li><strong style="color:var(--ink);">3社の通知メールをON</strong>：Vpass「ご利用通知サービス」、MyJCB「カードご利用通知」、Amex「カードご利用金額のお知らせ（週次）」。</li>
+                <li><strong style="color:var(--ink);">Gmail自動アーカイブ</strong>：設定 ＞ フィルタ ＞ インポートから <code>automation/gmail_card_filter.xml</code> を読込。受信トレイに表示されず <code>CardAutoLog</code> に自動保管されます。</li>
+                <li><strong style="color:var(--ink);">Google Apps Script配置</strong>：新規スプレッドシートのApps Scriptに <code>automation/Code.gs</code> を貼り付け、<code>API_TOKEN</code> を変更して <code>setupTriggers()</code> を1回実行。</li>
+                <li><strong style="color:var(--ink);">ウェブアプリ公開</strong>：デプロイしたURLとトークンを左欄に保存すれば、PC・スマホ両方の画面が自動更新されます。</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- CSV Upload Modal -->
+  <dialog id="uploadDialog" class="cp-dialog">
+    <div class="dialog-head">
+      <span>利用明細CSVの取り込み（端末内処理）</span>
+      <button type="button" class="btn btn-ghost" id="closeUploadDialog" aria-label="閉じる"></button>
+    </div>
+    <div class="dialog-body">
+      <div class="dropzone" id="csvDropzone">
+        <div id="dropzoneIcon" style="margin-bottom:6px;color:var(--ink-muted);"></div>
+        <div style="font-weight:600;font-size:14px;">三井住友・JCB・AmexのCSVファイルをドロップまたは選択</div>
+        <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Shift-JIS / UTF-8自動判別。データはブラウザ内（またはローカルPC）のみに保存され、外部サーバーへは送信されません。</div>
+        <input type="file" id="csvFileInput" accept=".csv" multiple hidden>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="./js/pc.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "isDemo": true,
+  "config": {
+    "generatedAt": "2026-12-29",
+    "periodLabel": "デモデータ表示中（個人データは非公開・端末内またはGAS同期のみ）",
+    "cards": {
+      "SMBC": {
+        "code": "SMBC",
+        "name": "三井住友カード ゴールド（NL）",
+        "shortName": "三井住友NL",
+        "targetAmount": 100000,
+        "targetLabel": "年間10万円（SBI積立0.75%維持）",
+        "cycleStartMonth": 1,
+        "cycleStartDay": 1,
+        "cycleNote": "加入月基準の1年間（SBI積立・モバイルICOCAは対象外）",
+        "excludeTsumitate": true,
+        "excludeCategories": ["交通系ICチャージ"]
+      },
+      "JCB": {
+        "code": "JCB",
+        "name": "JCBゴールド（ザ・プレミア）",
+        "shortName": "JCBゴールド",
+        "targetAmount": 1000000,
+        "targetLabel": "年間100万円（サービス年会費無料＋3,000pt）",
+        "cycleStartMonth": 12,
+        "cycleStartDay": 16,
+        "cycleNote": "毎年12/16〜翌12/15集計（モバイルICOCAは対象外）",
+        "excludeTsumitate": true,
+        "excludeCategories": ["交通系ICチャージ"]
+      },
+      "AMEX": {
+        "code": "AMEX",
+        "name": "ヒルトン・オナーズ アメックス",
+        "shortName": "ヒルトンAmex",
+        "targetAmount": 1500000,
+        "targetLabel": "年間150万円（ウィークエンド無料宿泊特典）",
+        "cycleStartMonth": 5,
+        "cycleStartDay": 1,
+        "cycleNote": "入会月基準の1年間（公共料金・税金・医療は半減）",
+        "excludeTsumitate": true,
+        "excludeCategories": []
+      }
+    }
+  },
+  "transactions": [
+    {"id":"demo_01","date":"2026-12-22","cardCode":"SMBC","cardName":"三井住友カード ゴールド（NL）","merchant":"SBI証券 投信積立サービス","rawMerchant":"SBI証券 投信積立サービス","category":"投資・クレカ積立","amount":50000,"paymentMethod":"自動積立","pointFlag":"","isTsumitate":true,"isAmbiguous":false,"status":"confirmed"},
+    {"id":"demo_02","date":"2026-12-20","cardCode":"SMBC","cardName":"三井住友カード ゴールド（NL）","merchant":"セブン-イレブン","rawMerchant":"セブン-イレブン","category":"コンビニ","amount":680,"paymentMethod":"Visaタッチ","pointFlag":"","isTsumitate":false,"isAmbiguous":false,"status":"confirmed"},
+    {"id":"demo_03","date":"2026-12-19","cardCode":"SMBC","cardName":"三井住友カード ゴールド（NL）","merchant":"ソフトバンク（携帯通信）","rawMerchant":"ソフトバンク（携帯通信）","category":"通信費","amount":8600,"paymentMethod":"自動振替","pointFlag":"","isTsumitate":false,"isAmbiguous":false,"status":"confirmed"},
+    {"id":"demo_04","date":"2026-12-18","cardCode":"JCB","cardName":"JCBゴールド（ザ・プレミア）","merchant":"ワンバンク（旧B/43）チャージ","rawMerchant":"ワンバンク","category":"電子マネー・プリペイドチャージ","amount":20000,"paymentMethod":"通常決済","pointFlag":"","isTsumitate":false,"isAmbiguous":false,"status":"confirmed"},
+    {"id":"demo_05","date":"2026-12-17","cardCode":"JCB","cardName":"JCBゴールド（ザ・プレミア）","merchant":"ガスト","rawMerchant":"ガスト","category":"カフェ・飲食","amount":1980,"paymentMethod":"レジ決済","pointFlag":"* 20","isTsumitate":false,"isAmbiguous":false,"status":"confirmed"},
+    {"id":"demo_06","date":"2026-12-16","cardCode":"JCB","cardName":"JCBゴールド（ザ・プレミア）","merchant":"ローソン","rawMerchant":"ローソン","category":"コンビニ","amount":540,"paymentMethod":"ApplePay","pointFlag":"*","isTsumitate":false,"isAmbiguous":false,"status":"confirmed"},
+    {"id":"demo_07","date":"2026-12-15","cardCode":"AMEX","cardName":"ヒルトン・オナーズ アメックス","merchant":"モバイルICOCA チャージ","rawMerchant":"モバイルICOCA チャージ","category":"交通系ICチャージ","amount":3000,"paymentMethod":"通常決済","pointFlag":"","isTsumitate":false,"isAmbiguous":false,"status":"confirmed"},
+    {"id":"demo_08","date":"2026-12-12","cardCode":"AMEX","cardName":"ヒルトン・オナーズ アメックス","merchant":"日常の食事・買い物（サンプル）","rawMerchant":"サンプル店舗","category":"カフェ・飲食","amount":28500,"paymentMethod":"通常決済","pointFlag":"","isTsumitate":false,"isAmbiguous":false,"status":"confirmed"}
+  ]
+}

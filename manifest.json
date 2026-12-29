@@ -1,0 +1,19 @@
+{
+  "name": "CardPilot — 決済最適化・年間進捗管理",
+  "short_name": "CardPilot",
+  "description": "全国主要店舗の最適カード検索・年間目標進捗管理・見直し対象チェック",
+  "start_url": "./mobile.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#f6f7f9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

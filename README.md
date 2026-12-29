@@ -1,2 +1,7 @@
-# card-pilot
-CardPilot - Credit card optimization store finder &amp; annual progress PWA (no personal data)
+# CardPilot
+
+クレジットカード（三井住友ゴールドNL・JCBゴールド/ザ・プレミア・ヒルトン・アメックス・Amazon Prime Mastercard）の店舗別最適カード検索・年間目標進捗管理アプリ（PCダッシュボード＆スマホPWA）。
+
+- **PCダッシュボード**: `index.html`
+- **スマホアプリ画面（PWA・ホーム画面追加対応）**: `mobile.html`
+- **プライバシー設計**: 本リポジトリには個人の利用明細データは一切含まれていません。個人データは端末内（CSVインポート）またはご自身の非公開Googleスプレッドシート＋GAS（POSTトークン認証）経由でのみ読み込まれます。

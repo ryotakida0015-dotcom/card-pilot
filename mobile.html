@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CardPilot">
+  <meta name="theme-color" id="metaThemeColor" content="#f6f7f9">
+  <title>CardPilot Mobile — 店舗別カード検索</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="mobile-body">
+  <div class="m-shell" id="mShell">
+    <header class="m-header">
+      <div class="brand-row" style="padding:0;">
+        <span class="brand-mark" id="mBrandIcon"></span>
+        <div>
+          <div class="brand-name" style="font-size:14.5px;">CardPilot</div>
+          <div class="brand-ver" id="mMainHint">読み込み中...</div>
+        </div>
+      </div>
+      <div class="m-header-actions">
+        <a href="./index.html" class="m-icon-btn" id="mPcBtn" aria-label="PC画面を開く"></a>
+        <button type="button" class="m-icon-btn" id="mThemeBtn" aria-label="テーマ切替"></button>
+      </div>
+    </header>
+
+    <main class="m-main m-tab-search-active" id="mMain">
+      <!-- TAB 1: UNIVERSAL STORE SEARCH (Results in clear view, thumb search docked at bottom) -->
+      <section class="m-tab active" id="tab-search">
+        <div id="mSearchResults" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <!-- TAB 2: PROGRESS & FORECAST (Explicit SMBC SBI Tsumitate exclusion) -->
+      <section class="m-tab" id="tab-progress">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:14.5px;">年間目標の進捗と予測</strong>
+          <div class="segmented">
+            <button type="button" id="mModeCurrent" class="active">今期</button>
+            <button type="button" id="mMode2026">2026</button>
+          </div>
+        </div>
+        <div id="mDemoNotice" class="notice-banner" style="display:none;font-size:12px;">
+          <span>デモ表示中（個人データは非公開・設定タブから同期可能）</span>
+        </div>
+        <div id="mMainCardBanner"></div>
+        <div id="mKpiList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </section>
+
+      <!-- TAB 3: SUBOPTIMAL PAYMENT AUDIT -->
+      <section class="m-tab" id="tab-alerts">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <strong style="font-size:14.5px;">見直し対象決済</strong>
+            <div style="font-size:11.5px;color:var(--ink-muted);" id="mAlertSummary">--</div>
+          </div>
+          <select id="mAlertFilter" class="btn" style="min-height:40px;font-size:12.5px;">
+            <option value="all">すべて</option>
+            <option value="high">高優先のみ</option>
+            <option value="recent">直近60日</option>
+          </select>
+        </div>
+        <div id="mAlertList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
+      <!-- TAB 4: RULES & CLOUD SYNC -->
+      <section class="m-tab" id="tab-settings">
+        <div class="card" style="padding:16px;">
+          <strong style="font-size:14px;display:block;margin-bottom:10px;">店頭での基本ルール（3行）</strong>
+          <div class="directive-rules" style="border-top:none;padding-top:0;">
+            <div class="directive-rule-line">
+              <span>セブン・ローソン・サイゼ・ドトール</span>
+              <span class="tag SMBC"><span class="dot"></span>三井住友 7%</span>
+            </div>
+            <div class="directive-rule-line">
+              <span>私鉄/メトロ改札・ガスト・スタバ(アプリ)</span>
+              <span class="tag JCB"><span class="dot"></span>JCB 10%</span>
+            </div>
+            <div class="directive-rule-line">
+              <span>それ以外の食事・買い物全般</span>
+              <span class="tag AMEX"><span class="dot"></span>ヒルトン</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-muted);margin-top:6px;">
+              自動決済：スマホ代＝三井住友 ／ 固定費・ワンバンク＝JCB ／ Amazon＝Amazon MC
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <strong style="font-size:14px;">非公開GASクラウド同期（安全POST）</strong>
+          <div style="font-size:12px;color:var(--ink-muted);" id="mSyncStatus">--</div>
+          <div class="field">
+            <label for="mGasUrl">GAS ウェブアプリURL</label>
+            <input type="url" id="mGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div class="field">
+            <label for="mGasToken">アクセストークン</label>
+            <input type="password" id="mGasToken" placeholder="Code.gsのAPI_TOKEN">
+          </div>
+          <button type="button" class="btn btn-primary" id="mSaveGasBtn" style="min-height:44px;width:100%;">保存して同期</button>
+        </div>
+
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:14px;">端末内CSVインポート（外部送信なし）</strong>
+          <div style="font-size:12px;color:var(--ink-muted);">スマホ内の明細CSVを直接読み込み、このブラウザ内だけで進捗を表示します。</div>
+          <input type="file" id="mCsvInput" accept=".csv" multiple hidden>
+          <button type="button" class="btn" id="mCsvBtn" style="min-height:44px;width:100%;">CSVファイルを選択</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Thumb-Reachable Search Dock (visible on Search tab only) -->
+    <div class="m-thumb-dock" id="mThumbDock">
+      <div class="m-thumb-dock-inner">
+        <div class="m-chip-scroll" id="mQuickChips"></div>
+        <div class="search-wrap">
+          <span class="search-ico" id="mSearchIco"></span>
+          <input
+            type="search"
+            id="mSearchInput"
+            class="search-input"
+            placeholder="店名を入力（ガスト・セブン・コストコ等）"
+            autocomplete="off"
+          >
+          <button type="button" id="mSearchClear" class="search-clear" aria-label="クリア"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="m-bottom-nav" aria-label="ナビゲーション">
+      <div class="m-bottom-nav-inner">
+        <button type="button" class="m-nav-item active" data-tab="search" data-ico="search">
+          <span class="m-nav-ico"></span>
+          <span>店舗検索</span>
+        </button>
+        <button type="button" class="m-nav-item" data-tab="progress" data-ico="overview">
+          <span class="m-nav-ico"></span>
+          <span>進捗・予測</span>
+        </button>
+        <button type="button" class="m-nav-item" data-tab="alerts" data-ico="alert">
+          <span class="m-nav-ico"></span>
+          <span>見直し</span>
+          <span class="m-nav-dot" id="mNavDot" style="display:none;"></span>
+        </button>
+        <button type="button" class="m-nav-item" data-tab="settings" data-ico="sliders">
+          <span class="m-nav-ico"></span>
+          <span>ルール・同期</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="./js/mobile.js"></script>
+</body>
+</html>
