@@ -10,9 +10,9 @@
         "shortName": "三井住友NL",
         "targetAmount": 100000,
         "targetLabel": "年間10万円（SBI積立0.75%維持）",
-        "cycleStartMonth": 1,
+        "cycleStartMonth": 5,
         "cycleStartDay": 1,
-        "cycleNote": "加入月基準の1年間（SBI積立・モバイルICOCAは対象外）",
+        "cycleNote": "毎年5/1〜翌4/30集計（SBI積立・モバイルICOCAは対象外）",
         "excludeTsumitate": true,
         "excludeCategories": ["交通系ICチャージ"]
       },
@@ -35,8 +35,8 @@
         "targetAmount": 1500000,
         "targetLabel": "年間150万円（ウィークエンド無料宿泊特典）",
         "cycleStartMonth": 5,
-        "cycleStartDay": 1,
-        "cycleNote": "入会月基準の1年間（公共料金・税金・医療は半減）",
+        "cycleStartDay": 5,
+        "cycleNote": "毎年5/5〜翌5/4集計（公共料金・税金・医療はポイント半減）",
         "excludeTsumitate": true,
         "excludeCategories": []
       }

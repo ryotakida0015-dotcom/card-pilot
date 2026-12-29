@@ -217,6 +217,7 @@ function renderProgress() {
               <span>${escapeHtml(c.shortName)}</span>
             </div>
             <div class="kpi-goal">${escapeHtml(c.targetLabel)}</div>
+            <div class="kpi-goal num" style="color:var(--ink-secondary);font-weight:600;">期間：${escapeHtml(c.cycleStart)} 〜 ${escapeHtml(c.cycleEnd)}</div>
           </div>
           <span class="status-label ${c.statusBadge}">${statusMap[c.statusBadge]}</span>
         </div>

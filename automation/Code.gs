@@ -16,9 +16,9 @@ const CONFIG = {
   LABEL_DONE: 'CardAutoLog/Processed',
   API_TOKEN: 'REPLACE_WITH_YOUR_SECRET_TOKEN',
   CARDS: {
-    SMBC: { name: '三井住友ゴールド（NL）', target: 100000, startMonth: 1, startDay: 1 },
+    SMBC: { name: '三井住友ゴールド（NL）', target: 100000, startMonth: 5, startDay: 1 },
     JCB:  { name: 'JCBゴールド（ザ・プレミア）', target: 1000000, startMonth: 12, startDay: 16 },
-    AMEX: { name: 'ヒルトン・アメックス', target: 1500000, startMonth: 5, startDay: 1 },
+    AMEX: { name: 'ヒルトン・アメックス', target: 1500000, startMonth: 5, startDay: 5 },
   },
 };
 

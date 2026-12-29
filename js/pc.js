@@ -6,6 +6,7 @@ let appData = null;
 let metrics = null;
 let viewMode = 'current';
 let activeCategory = 'ALL';
+let chartScope = 'ALL';
 
 const $ = (id) => document.getElementById(id);
 
@@ -310,6 +311,7 @@ function renderKpiCards() {
               <span>${escapeHtml(c.shortName)}</span>
             </div>
             <div class="kpi-goal">${escapeHtml(c.targetLabel)}</div>
+            <div class="kpi-goal num" style="color:var(--ink-secondary);font-weight:600;">集計期間：${escapeHtml(c.cycleStart)} 〜 ${escapeHtml(c.cycleEnd)}</div>
           </div>
           <span class="status-label ${c.statusBadge}">${statusMap[c.statusBadge]}</span>
         </div>
@@ -352,6 +354,58 @@ function renderKpiCards() {
 }
 
 function renderMonthlyChart() {
+  const w = 640;
+  const h = 230;
+  const padL = 48;
+  const padB = 30;
+  const padT = 14;
+  const plotW = w - padL - 12;
+  const plotH = h - padB - padT;
+
+  if (chartScope !== 'ALL') {
+    const c = metrics.cardSummaries[chartScope];
+    const sm = c.slidingMonths;
+    const barColor = chartScope === 'SMBC' ? 'var(--smbc-bar)' : chartScope === 'JCB' ? 'var(--jcb-bar)' : 'var(--amex-bar)';
+    $('chartHeading').textContent = `${c.shortName} 集計期間スライド推移`;
+    $('chartSummarySub').textContent = `期間 ${c.cycleStart} 〜 ${c.cycleEnd}（対象累計 ${formatYen(c.currentAmount)} / 目標 ${formatYen(c.target)}）`;
+
+    const maxVal = Math.max(...sm.map((s) => s.amount), 30000);
+    const step = plotW / sm.length;
+    const barW = Math.min(28, Math.max(12, Math.floor(step) - 10));
+
+    const grid = [0, 0.25, 0.5, 0.75, 1].map((r) => {
+      const y = padT + plotH * (1 - r);
+      const man = Math.round((maxVal * r) / 10000);
+      return `
+        <line x1="${padL}" y1="${y}" x2="${w - 8}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--chart-axis)" font-size="11">${man}万</text>
+      `;
+    }).join('');
+
+    const bars = sm.map((s, i) => {
+      const x = padL + i * step + (step - barW) / 2;
+      const bh = (s.amount / maxVal) * plotH;
+      const y = padT + plotH - bh;
+      const label = i === 0 || s.ym.endsWith('-01') ? `${s.ym.slice(2, 4)}/${Number(s.ym.slice(5))}` : `${Number(s.ym.slice(5))}月`;
+      return `
+        <g class="bar-g" data-single="1" data-ym="${escapeHtml(s.ym)}" data-amt="${s.amount}" data-fut="${s.isFuture ? '1' : '0'}" style="cursor:pointer;">
+          <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(s.isFuture ? 2 : 0, bh)}" fill="${s.isFuture ? 'var(--chart-grid)' : barColor}" rx="2"/>
+          <text x="${x + barW / 2}" y="${h - 8}" text-anchor="middle" fill="var(--chart-axis)" font-size="10.5">${escapeHtml(label)}</text>
+        </g>
+      `;
+    }).join('');
+
+    $('monthlyChart').innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">${grid}${bars}</svg>`;
+    $('monthlyChart').querySelectorAll('.bar-g').forEach((g) => {
+      g.addEventListener('mouseenter', () => {
+        const fut = g.dataset.fut === '1' ? '（これからの月）' : '';
+        $('chartTooltip').textContent = `${g.dataset.ym}（${c.shortName}対象利用）：${formatYen(Number(g.dataset.amt))}${fut}`;
+      });
+    });
+    return;
+  }
+
+  $('chartHeading').textContent = '月別カード利用推移（全カード・SBI積立除く）';
   const series = metrics.monthlySeries;
   $('chartSummarySub').textContent = `実決済合計 ${formatYen(metrics.totalRealSpend)}（別途SBI積立 ${formatYen(metrics.totalTsumitate)} は除外）`;
 
@@ -361,13 +415,6 @@ function renderMonthlyChart() {
   }
 
   const maxVal = Math.max(...series.map((s) => s.total), 100000);
-  const w = 640;
-  const h = 230;
-  const padL = 48;
-  const padB = 28;
-  const padT = 14;
-  const plotW = w - padL - 12;
-  const plotH = h - padB - padT;
   const step = plotW / series.length;
   const barW = Math.min(28, Math.max(10, Math.floor(step) - 10));
 
@@ -628,6 +675,39 @@ function bindEvents() {
   dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
   dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('dragover'); handleCsvFiles(e.dataTransfer.files); });
   fi.addEventListener('change', () => handleCsvFiles(fi.files));
+
+  $('chartScopeTabs').querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      chartScope = btn.dataset.scope;
+      $('chartScopeTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+      renderMonthlyChart();
+    });
+  });
+
+  // Cycle customization inputs
+  const syncCycleInputs = () => {
+    const cs = metrics.cardSummaries;
+    $('cySmbcM').value = cs.SMBC.startMonth;
+    $('cySmbcD').value = cs.SMBC.startDay;
+    $('cyAmexM').value = cs.AMEX.startMonth;
+    $('cyAmexD').value = cs.AMEX.startDay;
+    $('cyJcbM').value = cs.JCB.startMonth;
+    $('cyJcbD').value = cs.JCB.startDay;
+  };
+  setTimeout(syncCycleInputs, 0);
+
+  $('saveCyclesBtn').addEventListener('click', async () => {
+    saveSettings({
+      customCycles: {
+        SMBC: { startMonth: Number($('cySmbcM').value) || 5, startDay: Number($('cySmbcD').value) || 1 },
+        AMEX: { startMonth: Number($('cyAmexM').value) || 5, startDay: Number($('cyAmexD').value) || 5 },
+        JCB: { startMonth: Number($('cyJcbM').value) || 12, startDay: Number($('cyJcbD').value) || 16 },
+      },
+    });
+    appData = await loadAppData();
+    renderAll();
+    showToast('各カードの集計期間を保存しました');
+  });
 
   // GAS settings
   $('gasUrlInput').value = appData.settings.gasApiUrl || '';

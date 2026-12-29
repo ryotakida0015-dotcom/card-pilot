@@ -98,13 +98,14 @@
             <div class="card">
               <div class="card-head">
                 <div>
-                  <h2 class="card-title">月別カード利用推移（SBI積立除く）</h2>
+                  <h2 class="card-title" id="chartHeading">月別カード利用推移（集計期間スライド対応）</h2>
                   <span class="card-sub num" id="chartSummarySub">--</span>
                 </div>
-                <div class="legend-row">
-                  <span class="legend-item"><span class="legend-swatch" style="background:var(--smbc-bar)"></span>三井住友</span>
-                  <span class="legend-item"><span class="legend-swatch" style="background:var(--jcb-bar)"></span>JCB</span>
-                  <span class="legend-item"><span class="legend-swatch" style="background:var(--amex-bar)"></span>ヒルトン</span>
+                <div class="segmented" id="chartScopeTabs" role="group" aria-label="グラフ集計軸">
+                  <button type="button" data-scope="ALL" class="active">全カード</button>
+                  <button type="button" data-scope="SMBC">三井住友</button>
+                  <button type="button" data-scope="AMEX">ヒルトン</button>
+                  <button type="button" data-scope="JCB">JCB</button>
                 </div>
               </div>
               <div id="monthlyChart"></div>
@@ -244,6 +245,44 @@
                 <li><strong style="color:var(--ink);">ウェブアプリ公開</strong>：デプロイしたURLとトークンを左欄に保存すれば、PC・スマホ両方の画面が自動更新されます。</li>
               </ol>
             </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">各カードの集計期間（起算日カスタマイズ）</h2>
+                <span class="card-sub">カードごとの集計起算月・起算日に合わせて進捗・グラフが自動スライドします。</span>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px;">
+              <div class="field">
+                <label>三井住友NL（公式：5月1日〜）</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="number" id="cySmbcM" min="1" max="12" style="width:70px;" aria-label="三井住友 開始月">
+                  <span style="align-self:center;font-size:12px;color:var(--ink-muted);">月</span>
+                  <input type="number" id="cySmbcD" min="1" max="31" style="width:70px;" aria-label="三井住友 開始日">
+                  <span style="align-self:center;font-size:12px;color:var(--ink-muted);">日〜</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>ヒルトンAmex（公式：5月5日〜）</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="number" id="cyAmexM" min="1" max="12" style="width:70px;" aria-label="ヒルトン 開始月">
+                  <span style="align-self:center;font-size:12px;color:var(--ink-muted);">月</span>
+                  <input type="number" id="cyAmexD" min="1" max="31" style="width:70px;" aria-label="ヒルトン 開始日">
+                  <span style="align-self:center;font-size:12px;color:var(--ink-muted);">日〜</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>JCBゴールド（公式：12月16日〜）</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="number" id="cyJcbM" min="1" max="12" style="width:70px;" aria-label="JCB 開始月">
+                  <span style="align-self:center;font-size:12px;color:var(--ink-muted);">月</span>
+                  <input type="number" id="cyJcbD" min="1" max="31" style="width:70px;" aria-label="JCB 開始日">
+                  <span style="align-self:center;font-size:12px;color:var(--ink-muted);">日〜</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="saveCyclesBtn">集計期間を保存して再計算</button>
           </div>
         </section>
       </main>

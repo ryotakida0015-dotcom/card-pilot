@@ -190,17 +190,19 @@ export function computeDashboardMetrics(appData, viewMode = 'current') {
   const realTx = allTx.filter((t) => !t.isTsumitate);
 
   const cycleDefaults = {
-    SMBC: { startMonth: 1, startDay: 1 },
+    SMBC: { startMonth: 5, startDay: 1 },
     JCB: { startMonth: 12, startDay: 16 },
-    AMEX: { startMonth: 5, startDay: 1 },
+    AMEX: { startMonth: 5, startDay: 5 },
   };
+  const customCycles = (appData.settings && appData.settings.customCycles) || {};
 
   const cardSummaries = {};
   for (const code of ['SMBC', 'JCB', 'AMEX']) {
     const cfg = appData.config.cards[code];
     const def = cycleDefaults[code];
-    const startMonth = cfg.cycleStartMonth || def.startMonth;
-    const startDay = cfg.cycleStartDay || def.startDay;
+    const cust = customCycles[code] || {};
+    const startMonth = Number(cust.startMonth) || cfg.cycleStartMonth || def.startMonth;
+    const startDay = Number(cust.startDay) || cfg.cycleStartDay || def.startDay;
 
     let cycleStart;
     let cycleEnd;
@@ -209,11 +211,11 @@ export function computeDashboardMetrics(appData, viewMode = 'current') {
         cycleStart = '2025-12-16';
         cycleEnd = '2026-12-15';
       } else if (code === 'AMEX') {
-        cycleStart = '2026-05-01';
-        cycleEnd = '2026-12-31';
+        cycleStart = '2026-05-05';
+        cycleEnd = '2027-05-04';
       } else {
-        cycleStart = '2026-01-01';
-        cycleEnd = '2026-12-31';
+        cycleStart = '2026-05-01';
+        cycleEnd = '2027-04-30';
       }
     } else {
       const rolling = computeRollingCycle(today, startMonth, startDay);
@@ -332,9 +334,23 @@ export function computeDashboardMetrics(appData, viewMode = 'current') {
     if (remaining === 0) statusBadge = 'achieved';
     else if (projectedTotal < target * 0.95) statusBadge = 'warning';
 
+    // Build 12-month sliding series anchored to this card's exact cycle start month
+    const slidingMonths = [];
+    const sDate = parseIso(cycleStart);
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(sDate.getFullYear(), sDate.getMonth() + i, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const mAmt = eligibleTx
+        .filter((t) => t.date.slice(0, 7) === ym)
+        .reduce((s, t) => s + t.amount, 0);
+      slidingMonths.push({ ym, amount: mAmt, isFuture: ym > todayIso.slice(0, 7) });
+    }
+
     cardSummaries[code] = {
       ...cfg,
       meta: CARD_META[code],
+      startMonth,
+      startDay,
       cycleStart,
       cycleEnd,
       daysLeft,
@@ -354,6 +370,7 @@ export function computeDashboardMetrics(appData, viewMode = 'current') {
       statusBadge,
       txCount: eligibleTx.length,
       extraBreakdown,
+      slidingMonths,
     };
   }
 
