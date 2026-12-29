@@ -49,6 +49,21 @@ function parseIso(s) {
   return new Date(y, m - 1, d);
 }
 
+function normalizeAnyDate(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const slash = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (slash) {
+    return `${slash[1]}-${slash[2].padStart(2, '0')}-${slash[3].padStart(2, '0')}`;
+  }
+  const d = new Date(s);
+  if (!Number.isNaN(d.getTime())) {
+    return toIsoDate(d);
+  }
+  return s.slice(0, 10);
+}
+
 // Compute active 12-month cycle covering `refDate` given cycle start month/day
 export function computeRollingCycle(refDate, startMonth, startDay) {
   const y = refDate.getFullYear();
@@ -132,6 +147,7 @@ export async function loadAppData() {
     try {
       const res = await fetch(settings.gasApiUrl, {
         method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ token: settings.gasApiToken }),
         cache: 'no-store',
@@ -139,24 +155,32 @@ export async function loadAppData() {
       if (res.ok) {
         const cloud = await res.json();
         if (!cloud.error) {
+          const normalizedCloudTx = (Array.isArray(cloud.transactions) ? cloud.transactions : []).map((t) => ({
+            ...t,
+            date: normalizeAnyDate(t.date),
+            amount: Number(t.amount) || 0,
+            isTsumitate: Boolean(t.isTsumitate) || /SBI証券|ＳＢＩ証券/.test(String(t.merchant || '')),
+          }));
           if (dataSource === 'demo') {
             payload.transactions = [];
             gasStatus.isDemo = false;
           }
-          if (Array.isArray(cloud.transactions) && cloud.transactions.length > 0) {
-            payload.transactions = mergeUniqueTransactions(payload.transactions, cloud.transactions);
+          if (normalizedCloudTx.length > 0) {
+            payload.transactions = mergeUniqueTransactions(payload.transactions, normalizedCloudTx);
           }
           if (cloud.amexLatestTotal != null) {
             gasStatus.amexLatestTotal = Number(cloud.amexLatestTotal);
           }
           gasStatus.synced = true;
-          gasStatus.message = `GAS同期済み（${cloud.updatedAt || '最新'}）`;
+          gasStatus.message = `GAS同期済み（${payload.transactions.length}件 / ${cloud.updatedAt || '最新'}）`;
         } else {
-          gasStatus.message = 'GAS認証エラー：トークンを確認してください';
+          gasStatus.message = `GAS認証エラー（${cloud.error}）：トークンを確認してください`;
         }
+      } else {
+        gasStatus.message = `GAS応答エラー（HTTP ${res.status}）：デプロイ設定（アクセスできるユーザー：全員）を確認`;
       }
-    } catch {
-      gasStatus.message = 'GAS接続不可（ローカル/キャッシュ表示中）';
+    } catch (err) {
+      gasStatus.message = `GAS接続エラー：URL・デプロイ設定（全員）を確認してください`;
     }
   }
 
