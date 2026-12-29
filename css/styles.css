@@ -807,6 +807,12 @@ body.mobile-body {
   background: var(--bg);
   min-height: 100dvh;
 }
+/* Prevent iOS Safari auto-zoom on focus (requires >=16px font-size on inputs/selects) */
+body.mobile-body input,
+body.mobile-body select,
+body.mobile-body textarea {
+  font-size: 16px;
+}
 .m-shell {
   max-width: 480px;
   margin: 0 auto;
