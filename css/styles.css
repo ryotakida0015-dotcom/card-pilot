@@ -159,6 +159,8 @@ button, input, select { font-family: inherit; }
   border-radius: 6px;
   font-size: 11.5px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .status-label.achieved { background: var(--ok-bg); color: var(--ok); }
 .status-label.on_track { background: var(--surface-subtle); color: var(--ink-secondary); }
@@ -428,6 +430,10 @@ button, input, select { font-family: inherit; }
 .search-input:focus {
   border-color: var(--ink);
   background: var(--surface);
+}
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 .search-clear {
   position: absolute;
